@@ -1,0 +1,70 @@
+# ===========================  qml-ids-fair : DEFAULT (real-data) CONFIGURATION  ===========================
+# Freeze this file (git tag prereg-v1) BEFORE you look at any validation/test result.
+project: qml-ids-fair
+thin_seed: 0
+
+datasets:
+  unsw:
+    raw_dir: data/raw/unsw_nb15          # UNSW-NB15_1.csv .. UNSW-NB15_4.csv (+ NUSW-NB15_features.csv)
+    max_rows_per_group: 400000           # uniform thinning per capture-day, keeps chronological order
+  cic:
+    raw_dir: data/raw/cic_ids2018        # the 10 daily CSVs of "Processed Traffic Data for ML Algorithms"
+    max_rows_per_group: 150000
+  synthetic:
+    n_rows: 60000
+    n_features: 24
+
+split:
+  mode: per_group_chronological          # primary protocol.  alt: global_chronological (harder, robustness)
+  fractions: [0.6, 0.2, 0.2]
+  purge_frac: 0.01
+
+features:
+  n_features: 8                          # = number of qubits (8..12 allowed by the project sheet)
+  mi_sample: 50000
+
+sampling:
+  n_train: 2000                          # quantum-sized training subsample (stratified, natural prevalence)
+  n_val: 2000
+  n_test: 10000                          # fixed once (test_seed), natural prevalence, identical for all models
+  test_seed: 12345
+  n_train_parity: 500                    # class-balanced subsample used for the VQC and the parity table
+  full_train_cap: 100000                 # classical 'full data' variant (uniformly thinned)
+
+seeds:
+  main: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]   # 20 seeds
+  full_variant: [0, 1, 2, 3, 4]
+  noise: [0, 1, 2]
+
+tuning:
+  metric: pr_auc                         # selection metric, computed on VALIDATION only
+  n_trials: 30                           # Optuna TPE trials, identical for classical models and QSVM
+  vqc_trials: 6                          # VQC trials are expensive; tuned once on seed 0, frozen for other seeds
+  recall_target: 0.95
+
+quantum:
+  feature_map: zz                        # Qiskit zz_feature_map (alpha = 2 default)
+  reps: 2
+  entanglement: linear
+  bandwidth_grid: [0.05, 0.1, 0.25, 0.5, 1.0, 2.0]    # angle = bandwidth * pi * x,  x in [0,1]
+  vqc:
+    shots: 1024
+    maxiter: 100                         # COBYLA iterations for the final fit
+    n_tune: 300                          # rows used inside each tuning trial
+    tune_maxiter: 40
+
+noise:
+  shots_grid: [64, 128, 256, 512, 1024, 2048, 4096, 8192]
+  shot_study_n_test: 2000
+  gate_study:
+    n_train: 150                         # density-matrix circuits are O(n^2): keep it small and SAY SO
+    n_test: 200
+    shots: 2048
+    vqc_n_eval: 300
+  levels:
+    - {name: shots_only,  kind: none}
+    - {name: depol_0.1pct, kind: depolarizing, p2: 0.001, p_readout: 0.005}
+    - {name: depol_0.5pct, kind: depolarizing, p2: 0.005, p_readout: 0.01}
+    - {name: depol_1pct,   kind: depolarizing, p2: 0.01,  p_readout: 0.02}
+    - {name: thermal,      kind: thermal, t1: 100.0e-6, t2: 80.0e-6, t_1q: 5.0e-8, t_2q: 3.0e-7, p_readout: 0.01}
+    - {name: fake_median,  kind: fake_median, backend: FakeSherbrooke}

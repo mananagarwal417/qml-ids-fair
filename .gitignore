@@ -1,0 +1,9 @@
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+results/*/scores/
+*.npz
+__pycache__/
+.venv/
+venv/
+.pytest_cache/

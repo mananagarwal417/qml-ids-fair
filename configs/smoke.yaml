@@ -1,0 +1,35 @@
+# Tiny configuration: proves the whole pipeline runs end-to-end in a few minutes on synthetic data.
+# Numbers from this file are NOT results.
+extends: default.yaml
+sampling:
+  n_train: 160
+  n_val: 160
+  n_test: 400
+  n_train_parity: 80
+  full_train_cap: 3000
+seeds:
+  main: [0, 1]
+  full_variant: [0]
+  noise: [0]
+tuning:
+  n_trials: 4
+  vqc_trials: 2
+quantum:
+  bandwidth_grid: [0.1, 0.5, 1.0]
+  vqc:
+    shots: 256
+    maxiter: 6
+    n_tune: 60
+    tune_maxiter: 4
+noise:
+  shots_grid: [64, 512, 4096]
+  shot_study_n_test: 300
+  gate_study:
+    n_train: 20
+    n_test: 20
+    shots: 256
+    vqc_n_eval: 40
+  levels:
+    - {name: shots_only,  kind: none}
+    - {name: depol_1pct,   kind: depolarizing, p2: 0.01,  p_readout: 0.02}
+    - {name: fake_median,  kind: fake_median, backend: FakeSherbrooke}
