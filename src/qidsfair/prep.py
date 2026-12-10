@@ -129,14 +129,27 @@ class FlowTransformer:
 
 
 def select_features(X: np.ndarray, y: np.ndarray, names: list[str], k: int, seed: int = 0,
-                    sample: int = 50000) -> tuple[list[int], dict]:
-    """Mutual-information ranking on (a stratified sample of) the TRAIN rows only."""
+                    sample: int = 50000, max_abs_corr: float = 0.95) -> tuple[list[int], dict]:
+    """Mutual-information ranking on (a stratified sample of) the TRAIN rows only, with a redundancy filter:
+    walking down the MI ranking, a feature is skipped if |Pearson r| >= max_abs_corr with a feature already
+    chosen. Without this, near-copies (e.g. 'TotLen Fwd Pkts' and 'Subflow Fwd Byts') fill the k qubits."""
     if len(X) > sample:
         X, _, y, _ = train_test_split(X, y, train_size=sample, stratify=y, random_state=seed)
     mi = mutual_info_classif(X, y, random_state=seed)
-    order = np.argsort(-mi)[:k]
-    sel = sorted(int(i) for i in order)
-    return sel, {"selected": [names[i] for i in sel], "mi": {names[i]: float(mi[i]) for i in np.argsort(-mi)[: max(k, 15)]}}
+    corr = np.nan_to_num(np.corrcoef(X, rowvar=False), nan=0.0)
+    chosen, skipped = [], {}
+    for i in np.argsort(-mi):
+        i = int(i)
+        twin = next((j for j in chosen if abs(corr[i, j]) >= max_abs_corr), None)
+        if twin is not None:
+            skipped[names[i]] = f"|r|={abs(corr[i, twin]):.3f} with {names[twin]}"
+            continue
+        chosen.append(i)
+        if len(chosen) == k:
+            break
+    sel = sorted(chosen)
+    return sel, {"selected": [names[i] for i in sel], "max_abs_corr": max_abs_corr, "skipped_as_redundant": skipped,
+                 "mi": {names[i]: float(mi[i]) for i in np.argsort(-mi)[: max(k, 15)]}}
 
 
 # --------------------------------------------------------------------------- sampling

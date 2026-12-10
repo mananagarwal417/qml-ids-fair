@@ -28,7 +28,7 @@ tf = P.FlowTransformer([c for c in feat if c not in cat_cols], cat_cols).fit(tr)
 Xtr, Xva, Xte = tf.transform(tr), tf.transform(va), tf.transform(te)
 ytr, yva, yte = (x["label"].to_numpy() for x in (tr, va, te))
 k = cfg["features"]["n_features"]
-sel, mi = P.select_features(Xtr, ytr, tf.names_, k, seed=0, sample=cfg["features"]["mi_sample"])  # TRAIN ONLY
+sel, mi = P.select_features(Xtr, ytr, tf.names_, k, seed=0, sample=cfg["features"]["mi_sample"], max_abs_corr=cfg["features"].get("max_abs_corr", 0.95))  # TRAIN ONLY
 rep["feature_selection"] = mi; rep["n_features_after_transform"] = len(tf.names_)
 
 # fixed test subsample: natural prevalence, identical for every model and seed

@@ -20,3 +20,9 @@ noise models in `configs/default.yaml`.
 **Primary comparisons (Holm-corrected, family = 5 classical models):** QSVM vs each classical model, variant `sub`; VQC vs each, variant `parity`.
 **Decision rule:** a difference is reported as a gain/loss only if the 95 % bootstrap CI of the mean paired difference excludes zero.
 **Allowed deviations:** none after the tag. Anything changed later is listed under "Deviations" in the report with the reason.
+Wednesday-14-02-2018_TrafficForML_CICFlowMeter.csv
+Thursday-15-02-2018_TrafficForML_CICFlowMeter.csv
+Friday-16-02-2018_TrafficForML_CICFlowMeter.csv
+Wednesday-21-02-2018_TrafficForML_CICFlowMeter.csv
+Thursday-01-03-2018_TrafficForML_CICFlowMeter.csv
+Friday-02-03-2018_TrafficForML_CICFlowMeter.csv

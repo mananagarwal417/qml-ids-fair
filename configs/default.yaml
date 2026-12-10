@@ -22,6 +22,7 @@ split:
 features:
   n_features: 8                          # = number of qubits (8..12 allowed by the project sheet)
   mi_sample: 50000
+  max_abs_corr: 0.95                     # skip a feature that is a near-copy (|r| >= this) of one already chosen
 
 sampling:
   n_train: 2000                          # quantum-sized training subsample (stratified, natural prevalence)

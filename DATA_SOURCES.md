@@ -8,7 +8,12 @@ Use the *Processed Traffic Data for ML Algorithms* CSVs (one per capture day) ->
 Check on your copy (loader handles these, but verify): repeated header rows inside a file, `Infinity`/`NaN` in rate columns,
 timestamp format (edit `CIC_TIME_FORMATS` in `src/qidsfair/data.py` if needed), one file with extra identifier columns.
 Downloaded on: ________  Files: ________  Licence/terms: ________
-
+Wednesday-14-02-2018_TrafficForML_CICFlowMeter.csv
+Thursday-15-02-2018_TrafficForML_CICFlowMeter.csv
+Friday-16-02-2018_TrafficForML_CICFlowMeter.csv
+Wednesday-21-02-2018_TrafficForML_CICFlowMeter.csv
+Thursday-01-03-2018_TrafficForML_CICFlowMeter.csv
+Friday-02-03-2018_TrafficForML_CICFlowMeter.csv
 ## UNSW-NB15  (Moustafa & Slay, MilCIS 2015, doi 10.1109/MilCIS.2015.7348942)
 Page: https://research.unsw.edu.au/projects/unsw-nb15-dataset
 Use the four raw CSVs `UNSW-NB15_1.csv ... UNSW-NB15_4.csv` (headerless, 49 columns, contain start time `Stime`) and `NUSW-NB15_features.csv`
